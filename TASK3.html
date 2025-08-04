@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Game</title>
+  <link rel="stylesheet" href="style3.css" />
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Game</h1>
+    <div id="question-container">
+      <p id="question"></p>
+      <div id="answers"></div>
+    </div>
+    
+    <div id="result"></div>
+  </div>
+ 
+  <script>
+    const questions = [
+      {
+        type: "mcq",
+        question: "What does HTML stand for?",
+        options: [
+          "HyperText Markup Language",
+          "HighText Machine Language",
+          "Hyperloop Machine Language",
+          "None of the above"
+        ],
+        answer: 0
+      },
+      {
+        type: "truefalse",
+        question: "CSS is used for styling web pages.",
+        options: ["True", "False"],
+        answer: 0
+      },
+      {
+        type: "fill",
+        question: "Fill in the blank: HTML stands for ______.",
+        answer: [
+          "HyperText Markup Language",
+          "Hyper Text Markup Language",
+          "hypertext markup language",
+          "hyper text markup language"
+        ]
+      },
+      {
+        type: "multi",
+        question: "Select all JavaScript frameworks.",
+        options: ["React", "Angular", "Python", "Vue"],
+        answer: [0, 1, 3]
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      const answersDiv = document.getElementById("answers");
+      const questionText = document.getElementById("question");
+      answersDiv.innerHTML = "";
+      questionText.innerText = q.question;
+
+      if (q.type === "mcq" || q.type === "truefalse") {
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(i);
+          answersDiv.appendChild(btn);
+        });
+      } else if (q.type === "fill") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "fill-answer";
+        answersDiv.appendChild(input);
+
+        const submitBtn = document.createElement("button");
+        submitBtn.innerText = "Submit";
+        submitBtn.onclick = () => {
+          const userAnswer = document.getElementById("fill-answer").value.trim();
+          checkAnswer(userAnswer);
+        };
+        answersDiv.appendChild(submitBtn);
+      } else if (q.type === "multi") {
+        q.options.forEach((opt, i) => {
+          const label = document.createElement("label");
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.value = i;
+          label.appendChild(checkbox);
+          label.appendChild(document.createTextNode(" " + opt));
+          answersDiv.appendChild(label);
+        });
+
+        const submitBtn = document.createElement("button");
+        submitBtn.innerText = "Submit";
+        submitBtn.onclick = () => {
+          const selected = Array.from(document.querySelectorAll('#answers input[type="checkbox"]:checked')).map(cb => parseInt(cb.value));
+          checkAnswer(selected);
+        };
+        answersDiv.appendChild(submitBtn);
+      }
+    }
+
+    function checkAnswer(userAnswer) {
+      const q = questions[currentQuestion];
+      let isCorrect = false;
+
+      if (q.type === "mcq" || q.type === "truefalse") {
+        isCorrect = userAnswer === q.answer;
+        highlightAnswer(q.answer, userAnswer);
+      } else if (q.type === "fill") {
+        if (Array.isArray(q.answer)) {
+          isCorrect = q.answer.some(ans => ans.toLowerCase() === userAnswer.toLowerCase());
+        } else {
+          isCorrect = userAnswer.toLowerCase() === q.answer.toLowerCase();
+        }
+      } else if (q.type === "multi") {
+        const correctSet = new Set(q.answer);
+        const userSet = new Set(userAnswer);
+        isCorrect =
+          q.answer.length === userAnswer.length &&
+          userAnswer.every(ans => correctSet.has(ans));
+      }
+
+      if (isCorrect) score++;
+
+      setTimeout(nextQuestion, 1200);
+    }
+
+    function highlightAnswer(correctIndex, selectedIndex) {
+      const buttons = document.querySelectorAll("#answers button");
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === correctIndex) {
+          btn.style.backgroundColor = "green";
+          btn.style.color = "white";
+        }
+        if (index === selectedIndex && selectedIndex !== correctIndex) {
+          btn.style.backgroundColor = "red";
+          btn.style.color = "white";
+        }
+      });
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        document.getElementById("question-container").style.display = "none";
+        document.getElementById("result").innerText = `You scored ${score} out of ${questions.length}! 🎉`;
+      }
+    }
+
+    window.onload = showQuestion;
+  </script>
+</body>
+</html>
+
